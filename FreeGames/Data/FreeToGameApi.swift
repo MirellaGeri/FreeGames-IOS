@@ -25,7 +25,7 @@ class FreeToGameApi{
             let result = try JSONDecoder().decode([Game].self, from: data)
             return result
         } catch {
-            print("Invalid Data:")
+            print("Invalid Data: \(error)")
             return []
         }
     }
