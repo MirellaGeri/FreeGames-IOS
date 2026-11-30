@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SafariServices
 
 class DetailViewController: UIViewController {
     @IBOutlet weak var titleLabel: UILabel!
@@ -40,10 +41,8 @@ class DetailViewController: UIViewController {
                     self.loadData()
                 }
             }else{
-                print("No se pudieron cargad los detaññes extra por el ID \(game.id). Se mantienen los datos básicos.")
+                print("No se pudieron cargad los detalles extra por el ID \(game.id). Se mantienen los datos básicos.")
             }
-            
-            
         }
     }
     func loadData(){
@@ -80,5 +79,20 @@ class DetailViewController: UIViewController {
             sender.setTitle("Show Less", for: .normal)
             sender.setImage(UIImage(systemName: "chevron.up"), for: .normal)
         }
+    }
+    @IBAction func goToGame(_ sender: Any) {
+        guard let url = URL(string: game.profileUrl) else { return }
+            
+            let safariVC = SFSafariViewController(url: url)
+            present(safariVC, animated: true, completion: nil)
+    }
+    @IBAction func shareClicked(_ sender: Any) {
+        let text = "Check out this game!"
+        let itemsToShare = [text,game.profileUrl]
+        let activityViewController = UIActivityViewController(activityItems: itemsToShare, applicationActivities: nil)
+        
+        activityViewController.popoverPresentationController?.sourceView = self.view // so that iPads won't crash
+        
+        self.present(activityViewController, animated: true, completion: nil)
     }
 }
