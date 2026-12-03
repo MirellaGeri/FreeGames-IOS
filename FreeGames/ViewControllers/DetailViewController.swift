@@ -127,10 +127,10 @@ class DetailViewController: UIViewController, UICollectionViewDelegate, UICollec
         }
     }
     @IBAction func goToGame(_ sender: Any) {
-        guard let url = URL(string: game.profileUrl) else { return }
+        guard let url = URL(string: game.gameUrl) else { return }
         let safariVC = SFSafariViewController(url: url)
         present(safariVC, animated: true, completion: nil)
-        /* if let url = URL(string: game.gameUrl) {
+        /* if let url = URL(string: game.gameUrl), UIApplication.shared.canOpenUrl(url) {
          UIApplication.shared.open(url)
      }*/
     }

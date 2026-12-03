@@ -15,6 +15,7 @@ struct Game: Codable {
     let publisher : String
     let developer : String
     let description : String?
+    let gameUrl : String
     let systemRequirements : SystemRequirements?
     let screenshots:[Screenshot]?
     
@@ -23,6 +24,7 @@ struct Game: Codable {
         case shortDescription = "short_description"
         case profileUrl = "freetogame_profile_url"
         case systemRequirements = "minimum_system_requirements"
+        case gameUrl = "game_url"
         case id, title, thumbnail, genre, platform, publisher,developer, description,screenshots
     }
 }
