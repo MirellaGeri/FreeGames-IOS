@@ -6,9 +6,13 @@
 //
 
 import UIKit
+import AVKit
 import SafariServices
 
-class DetailViewController: UIViewController {
+class DetailViewController: UIViewController, UICollectionViewDelegate, UICollectionViewDataSource {
+    
+    @IBOutlet weak var videoPlayerView: UIView!
+    
     @IBOutlet weak var titleLabel: UILabel!
     @IBOutlet weak var developerLabel: UILabel!
     @IBOutlet weak var publisherLabel: UILabel!
@@ -23,6 +27,7 @@ class DetailViewController: UIViewController {
     @IBOutlet weak var systemRequirementsMemoryLabel: UILabel!
     @IBOutlet weak var systemRequirementsGraphicsLabel: UILabel!
     @IBOutlet weak var systemRequirementsStorageLabel: UILabel!
+    @IBOutlet weak var screenshotsCollectionView: UICollectionView!
     
     @IBOutlet var cardViews: [UIView]!
     var game : Game!
@@ -34,6 +39,8 @@ class DetailViewController: UIViewController {
         }
         self.navigationItem.title = game.title
         self.loadData()
+        screenshotsCollectionView.delegate = self
+        screenshotsCollectionView.dataSource = self
         Task{
             if let updatedGame = await FreeToGameApi.getGameById(id: game.id){
                 game = updatedGame
@@ -44,6 +51,12 @@ class DetailViewController: UIViewController {
                 print("No se pudieron cargad los detalles extra por el ID \(game.id). Se mantienen los datos básicos.")
             }
         }
+        //playVideo()
+        videoPlayerView.isHidden = true
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        videoPlayerView.layer.sublayers?.first?.frame = videoPlayerView.bounds
     }
     func loadData(){
         thumbnailImageView.loadFrom(url: game.thumbnail)
@@ -59,6 +72,8 @@ class DetailViewController: UIViewController {
         systemRequirementsGraphicsLabel.text = game.systemRequirements?.graphics ?? "------------"
         systemRequirementsStorageLabel.text = game.systemRequirements?.storage ?? "------------"
         
+        screenshotsCollectionView.reloadData()
+        
         switch (game.platform){
         case "Windows": platformPCImageView.isHidden = false
             platformWebImageView.isHidden = true
@@ -68,7 +83,38 @@ class DetailViewController: UIViewController {
             platformWebImageView.isHidden = false
         }
     }
+    // MARK: CollectionView DataSource
+        
+        func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+            return game.screenshots?.count ?? 0
+        }
+        
+        func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+            let cell = screenshotsCollectionView.dequeueReusableCell(withReuseIdentifier: "Screenshot Cell", for: indexPath) as! ScreenshotViewCell
+            cell.render(url: game.screenshots![indexPath.row].image)
+            return cell
+        }
+        
+    // MARK: CollectionView Delegate
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let screenshot = game.screenshots![indexPath.row]
+        thumbnailImageView.loadFrom(url: screenshot.image)
+    }
+   
+    // MARK: VideoPlayer
+    func playVideo() {
+        let url = URL(string: "https://www.freetogame.com/g/\(game.id)/videoplayback.webm")!
+        let player = AVPlayer(url: url)
 
+        let playerLayer = AVPlayerLayer(player: player)
+        playerLayer.frame = videoPlayerView.bounds
+        playerLayer.videoGravity = .resizeAspectFill
+
+        videoPlayerView.layer.addSublayer(playerLayer)
+        player.play()
+    }
+    // MARK: Buttons
     @IBAction func showMoreCLicked(_ sender: UIButton) {
         if descriptionLabel.numberOfLines == 0 {
             descriptionLabel.numberOfLines = 5
@@ -82,12 +128,14 @@ class DetailViewController: UIViewController {
     }
     @IBAction func goToGame(_ sender: Any) {
         guard let url = URL(string: game.profileUrl) else { return }
-            
-            let safariVC = SFSafariViewController(url: url)
-            present(safariVC, animated: true, completion: nil)
+        let safariVC = SFSafariViewController(url: url)
+        present(safariVC, animated: true, completion: nil)
+        /* if let url = URL(string: game.gameUrl) {
+         UIApplication.shared.open(url)
+     }*/
     }
     @IBAction func shareClicked(_ sender: Any) {
-        let text = "Check out this game!"
+        let text = "Check out this game: \(game.title)"
         let itemsToShare = [text,game.profileUrl]
         let activityViewController = UIActivityViewController(activityItems: itemsToShare, applicationActivities: nil)
         
